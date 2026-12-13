@@ -1,15 +1,27 @@
 # Weather Dashboard
 
-A live weather dashboard for any city — current temperature, humidity, wind speed, pressure and a 7-day forecast.
+A premium, professional weather dashboard — live weather for any city in the world, with a 24-hour hourly forecast, a 7-day forecast, and beautiful condition-based visuals.
 
-Part of the "5 HTML, CSS & JavaScript Projects" series — inspired by the Instagram reel by [@ashhu_unfiltred](https://www.instagram.com/ashhu_unfiltred/).
+Built by **SK CODER — Sahil Shaikh**.
+
+## Live Demo
+
+https://shaikhsahil7861.github.io/weather-dashboard/
 
 ## Features
 
-- City search with autocomplete-style quick chips (Latur, Mumbai, Pune, Delhi, Bengaluru)
-- Use-my-location button (browser geolocation)
-- Current conditions: temperature, feels-like, humidity, wind, pressure, today’s high/low
-- 7-day forecast with weather icons, high/low temperatures and rain probability
+- **Live weather for any city** — worldwide search with autocomplete suggestions
+- **Current location weather** — one tap, using browser geolocation
+- **°C / °F toggle** — switch temperature units anytime; your choice is remembered
+- **24-hour hourly forecast** — temperature strip with an SVG chart
+- **7-day forecast** — clickable days; tap any day to preview its hourly weather
+- **Weather highlights** — humidity, wind speed, pressure, visibility, UV index, rain chance, feels-like temperature
+- **Sunrise & sunset** — sun-path arc with exact times
+- **Dynamic backgrounds** — the hero gradient changes with the weather condition
+- **Dark & light themes** — follows your system, or toggle manually; your choice is remembered
+- **Loading skeletons & error states** — with a Retry button when the network fails
+- **Quick-city chips** — Latur, Mumbai, Pune, Delhi, Bengaluru (defaults to Latur)
+- **Fully responsive** — mobile, tablet and desktop
 
 ## How to Run
 
@@ -18,13 +30,9 @@ Just open `index.html` in any browser. Internet is needed for live weather data.
 ## Tech
 
 - HTML, CSS, JavaScript (no framework)
-- Open-Meteo Geocoding + Forecast APIs — free, no API key needed.
-
-## Live Demo (GitHub Pages)
-
-1. Push this repo to GitHub.
-2. Go to **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/ (root)` → Save**.
-3. Your site goes live at `https://<your-username>.github.io/weather-dashboard/`.
+- [Open-Meteo](https://open-meteo.com/) Geocoding + Forecast APIs — free, no API key needed
+- Lucide icons
+- Theme and unit preferences saved in `localStorage`
 
 ## Project Structure
 
@@ -41,4 +49,5 @@ MIT License — see [LICENSE](LICENSE). Free to use, learn from, and build on.
 
 ## Author
 
-Built by **Azvireon Technologies** — Code. Innovate. Elevate.
+Built by **SK CODER — Sahil Shaikh**
+GitHub: https://github.com/shaikhsahil7861
