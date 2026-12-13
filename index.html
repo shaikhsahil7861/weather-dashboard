@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Weather Dashboard — HTML, CSS &amp; JavaScript Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f4; --surface:#ffffff; --surface2:#f6f7f9; --ink:#131722; --muted:#5c6575; --line:#dde1e9;
+  --brand:#4338ca; --brand-ink:#ffffff;
+  --w:#0284c7; --e:#059669; --j:#7c3aed; --g:#111827; --q:#d97706;
+  --danger:#dc2626; --ok:#059669;
+  --radius:16px; --shadow:0 10px 30px rgba(19,23,34,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c0f14; --surface:#151a22; --surface2:#1b212c; --ink:#eef1f6; --muted:#9aa5b5; --line:#262e3b;
+    --brand:#818cf8; --brand-ink:#0c0f14; --g:#e5e7eb;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,[role="button"],select,input,textarea{font-family:inherit}
+button,select,input:not([type="checkbox"]){min-height:44px}
+.mono{font-family:"JetBrains Mono",monospace}
+a{color:var(--brand)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:12px 16px 10px}
+.brandrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brandrow h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}
+.brandrow h1 span{color:var(--brand)}
+.brandrow p{margin:0;color:var(--muted);font-size:13px;font-weight:500}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 16px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.tab .dot{width:9px;height:9px;border-radius:50%;background:var(--c,#888)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected="true"] .dot{background:var(--c)}
+
+/* ---------- Views ---------- */
+.view{display:none;padding-top:22px}
+.view.active{display:block}
+.view-head{margin-bottom:16px}
+.view-head h2{font-size:26px;margin:0 0 4px;letter-spacing:-.02em;font-weight:800}
+.view-head p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5;max-width:640px}
+
+/* ---------- Hub ---------- */
+.hub-hero{background:var(--ink);color:var(--bg);border-radius:20px;padding:26px 22px;margin-top:22px}
+.hub-hero h2{margin:0 0 8px;font-size:clamp(24px,5vw,36px);letter-spacing:-.02em;line-height:1.15}
+.hub-hero p{margin:0;opacity:.75;font-size:15px;line-height:1.6;max-width:560px}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.proj{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:left;cursor:pointer;width:100%;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.proj:active{transform:scale(.99)}
+.proj .num{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--c);letter-spacing:.08em}
+.proj h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.proj p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;flex:1}
+.proj .go{font-weight:800;font-size:13.5px;color:var(--c)}
+.proj .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted)}
+
+/* ---------- Generic cards/forms ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:10px 12px;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+.btn{border:none;border-radius:11px;padding:0 18px;font-size:14.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--line)}
+.btn.small{min-height:38px;padding:0 13px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat .v{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.stat .k{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.empty{border:1.5px dashed var(--line);border-radius:13px;padding:26px 16px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+.msg{font-size:13.5px;font-weight:600;border-radius:10px;padding:10px 12px;display:none}
+.msg.show{display:block}
+.msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.msg.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+@media (prefers-color-scheme: dark){.msg.err{background:#2a1215;color:#fca5a5;border-color:#7f1d1d}.msg.ok{background:#0b241c;color:#6ee7b7;border-color:#065f46}}
+.pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.rowitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rowitem:last-child{border-bottom:none}
+.iconbtn{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;min-width:38px;min-height:38px;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow input{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:36px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+
+/* ---------- Weather ---------- */
+.wx-now{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.wx-temp{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.wx-icon{font-size:56px;line-height:1}
+.wx-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.wx-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.wx-day{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.wx-day .d{font-weight:800;font-size:13px}
+.wx-day .i{font-size:28px;margin:6px 0}
+.wx-day .t{font-size:13px;font-weight:700}
+.wx-day .t span{color:var(--muted);font-weight:600}
+.wx-day .r{font-size:11.5px;color:var(--w);font-weight:700;margin-top:3px}
+
+/* ---------- Expense ---------- */
+.bar-wrap{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.bar{width:100%;max-width:44px;background:var(--e);border-radius:7px 7px 3px 3px;min-height:3px}
+.bar-col .bl{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.bar-col .bv{font-size:10.5px;font-weight:800;white-space:nowrap}
+.catbar{margin-bottom:12px}
+.catbar .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}
+.catbar .track{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.catbar .fill{height:100%;border-radius:99px}
+
+/* ---------- Jobs ---------- */
+.status-Applied{background:#e0e7ff;color:#3730a3}.status-Interview{background:#fef3c7;color:#92400e}.status-Offer{background:#d1fae5;color:#065f46}.status-Rejected{background:#fee2e2;color:#991b1b}
+@media (prefers-color-scheme: dark){.status-Applied{background:#1e1b4b;color:#a5b4fc}.status-Interview{background:#3a2a05;color:#fcd34d}.status-Offer{background:#052e1b;color:#6ee7b7}.status-Rejected{background:#3b0d0d;color:#fca5a5}}
+
+/* ---------- GitHub ---------- */
+.gh-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gh-head img{width:84px;height:84px;border-radius:50%;border:2px solid var(--line)}
+.langrow{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px;font-weight:700}
+.langrow .track{flex:1;height:9px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.langrow .fill{height:100%}
+.repo{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--surface2)}
+.repo a{font-weight:800;text-decoration:none;font-size:14.5px}
+.repo p{margin:5px 0 8px;color:var(--muted);font-size:13px;line-height:1.5}
+.repo .meta{display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+
+/* ---------- Queue ---------- */
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.dept-grid{grid-template-columns:1fr}}
+.dept{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);min-height:44px}
+.dept[aria-pressed="true"]{border-color:var(--q);background:color-mix(in srgb,var(--q) 8%,var(--surface))}
+.dept b{font-size:15px;display:block}
+.dept span{font-size:12.5px;color:var(--muted);font-weight:600}
+.token-big{font-family:"JetBrains Mono",monospace;font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.serving-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px;flex-wrap:wrap}
+.serving-banner .n{font-family:"JetBrains Mono",monospace;font-size:34px;font-weight:700}
+.qitem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.qitem:last-child{border-bottom:none}
+.qitem .tk{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-width:64px;text-align:center}
+.qitem.mine{background:color-mix(in srgb,var(--q) 10%,transparent);border-radius:10px;padding-left:8px;padding-right:8px}
+footer{max-width:1080px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.spinner{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.spinner.on{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brandrow">
+      <h1>Weather Dashboard <span>&middot; HTML &middot; CSS &middot; JavaScript</span></h1>
+      <p>Live weather for any city — temperature, humidity, wind and a 7-day forecast, powered by Open-Meteo.</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section class="view active" id="view-weather">
+  <div class="view-head"><h2>🌦 Weather Dashboard</h2><p>Live weather for any city, powered by the free Open-Meteo API — no account or API key needed.</p></div>
+  <div class="card">
+    <div class="searchrow">
+      <input type="text" id="wx-q" placeholder="Search a city — e.g. Latur, Mumbai, London…" aria-label="City name" />
+      <button class="btn primary" id="wx-go">Search <span class="spinner" id="wx-spin"></span></button>
+      <button class="btn ghost" id="wx-loc">📍 My location</button>
+    </div>
+    <div class="chips" id="wx-chips"></div>
+    <div class="msg" id="wx-msg" style="margin-top:12px"></div>
+    <div id="wx-result" style="margin-top:16px"></div>
+  </div>
+  <div class="card" style="margin-top:14px" id="wx-forecast-card" hidden>
+    <h3>7-day forecast</h3>
+    <div class="wx-days" id="wx-days"></div>
+  </div>
+</section>
+
+</div>
+
+<footer>Weather data: Open-Meteo (free, no API key needed).</footer>
+
+<script>
+
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
+function showMsg(el, text, ok){ el.textContent = text; el.className = "msg show " + (ok ? "ok" : "err"); if(ok) setTimeout(()=>el.classList.remove("show"), 2600); }
+function store(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+/* ================= 1) WEATHER ================= */
+const WMO = {0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],45:["Foggy","🌫️"],48:["Foggy","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Drizzle","🌦️"],56:["Freezing drizzle","🌧️"],57:["Freezing drizzle","🌧️"],61:["Light rain","🌧️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],66:["Freezing rain","🌧️"],67:["Freezing rain","🌧️"],71:["Light snow","🌨️"],73:["Snow","🌨️"],75:["Heavy snow","❄️"],77:["Snow grains","🌨️"],80:["Light showers","🌦️"],81:["Showers","🌧️"],82:["Violent showers","⛈️"],85:["Snow showers","🌨️"],86:["Snow showers","🌨️"],95:["Thunderstorm","⛈️"],96:["Thunderstorm + hail","⛈️"],99:["Thunderstorm + hail","⛈️"]};
+const wmo = c => WMO[c] || ["—","🌡️"];
+["Latur","Mumbai","Pune","Delhi","Bengaluru"].forEach(c => {
+  const b = document.createElement("button"); b.className = "chip"; b.textContent = c;
+  b.addEventListener("click", () => loadCity(c)); $("#wx-chips").appendChild(b);
+});
+async function loadCity(name){
+  const spin = $("#wx-spin"), msg = $("#wx-msg"); msg.classList.remove("show"); spin.classList.add("on");
+  try{
+    const g = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(name) + "&count=1&language=en&format=json").then(r => r.json());
+    if(!g.results || !g.results.length) throw new Error("City “" + name + "” not found. Check the spelling and try again.");
+    const p = g.results[0];
+    await loadWeather(p.latitude, p.longitude, p.name + (p.admin1 ? ", " + p.admin1 : "") + (p.country ? ", " + p.country : ""));
+  }catch(e){ showMsg(msg, e.message || "Could not load weather. Check your internet connection."); }
+  spin.classList.remove("on");
+}
+async function loadWeather(lat, lon, label){
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,pressure_msl" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto";
+  const d = await fetch(url).then(r => r.json());
+  const c = d.current, [desc, icon] = wmo(c.weather_code);
+  $("#wx-result").innerHTML =
+    '<div class="wx-now"><div class="wx-icon">' + icon + '</div>' +
+    '<div><div class="wx-temp">' + Math.round(c.temperature_2m) + '°C</div>' +
+    '<div style="font-weight:800;font-size:16px">' + esc(desc) + '</div>' +
+    '<div style="color:var(--muted);font-weight:600;font-size:13.5px">' + esc(label) + ' · updated ' + esc(String(c.time).slice(11,16)) + ' local</div></div></div>' +
+    '<div class="wx-meta">' +
+    stat("💧 Humidity", c.relative_humidity_2m + "%") + stat("🤒 Feels like", Math.round(c.apparent_temperature) + "°C") +
+    stat("💨 Wind", Math.round(c.wind_speed_10m) + " km/h") + stat("🧭 Pressure", Math.round(c.pressure_msl) + " hPa") +
+    stat("🔺 Today high", Math.round(d.daily.temperature_2m_max[0]) + "°C") + stat("🔻 Today low", Math.round(d.daily.temperature_2m_min[0]) + "°C") +
+    '</div>';
+  function stat(k, v){ return '<div class="stat"><div class="v" style="font-size:19px">' + v + '</div><div class="k">' + k + '</div></div>'; }
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], full = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  $("#wx-days").innerHTML = d.daily.time.map((t, i) => {
+    const dt = new Date(t + "T12:00:00"), [dd, ic] = wmo(d.daily.weather_code[i]);
+    return '<div class="wx-day"><div class="d">' + (i === 0 ? "Today" : full[dt.getDay()]) + '</div><div class="i">' + ic + '</div>' +
+      '<div class="t">' + Math.round(d.daily.temperature_2m_max[i]) + '° <span>' + Math.round(d.daily.temperature_2m_min[i]) + '°</span></div>' +
+      '<div style="font-size:11px;color:var(--muted);font-weight:600">' + esc(dd) + '</div>' +
+      (d.daily.precipitation_probability_max && d.daily.precipitation_probability_max[i] != null ? '<div class="r">💧 ' + d.daily.precipitation_probability_max[i] + '% rain</div>' : '') + '</div>';
+  }).join("");
+  $("#wx-forecast-card").hidden = false;
+}
+$("#wx-go").addEventListener("click", () => { const v = $("#wx-q").value.trim(); if(v) loadCity(v); });
+$("#wx-q").addEventListener("keydown", e => { if(e.key === "Enter"){ const v = e.target.value.trim(); if(v) loadCity(v); } });
+$("#wx-loc").addEventListener("click", () => {
+  const msg = $("#wx-msg");
+  if(!navigator.geolocation){ showMsg(msg, "This browser does not support location."); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => loadWeather(p.coords.latitude, p.coords.longitude, "Your location").catch(() => showMsg(msg, "Could not load weather for your location.")),
+    () => showMsg(msg, "Location permission was not given. Search for a city instead."));
+});
+loadCity("Latur");
+</script>
+
+</body>
+</html>
